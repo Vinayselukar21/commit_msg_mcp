@@ -16,15 +16,17 @@
 //     },
 // });
 
+import { generateCommitMessage } from "./ai/commitMessageAI.js";
 import { generateDiffReport } from "./git/gitClient.js";
-import { rl } from "./utils/fileReader.js";
-
+import { rl } from "./utils/commandLineReader.js";
+import { readFromFile } from "./utils/fileReader.js";
+   
 
 
 rl.question("What is your name? ", (name) => {
   console.log(`Hello, ${name}! 👋`);
 
-  rl.question("Which command do you want to run? ", (command) => {
+  rl.question("Which command do you want to run? ", async (command) => {
 //     console.log(`Executing command: ${command}! 🎉`);
 //     // Run any command
 // exec(command, (error: any, stdout: any, stderr: any) => {
@@ -38,7 +40,9 @@ rl.question("What is your name? ", (name) => {
 //     }
 //     console.log(`Output:\n${stdout}`);
 //   });
-    generateDiffReport();
+    await generateDiffReport();
+    const fileContents = readFromFile("changes.md");
+    await generateCommitMessage(fileContents);
     rl.close();
   });
 });

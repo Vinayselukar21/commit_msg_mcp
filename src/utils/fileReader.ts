@@ -1,5 +1,6 @@
-import readline from "readline";
-export const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
+import { readFileSync } from "fs";
+
+export function readFromFile(filePath: string): string {
+    const fileContent = readFileSync(filePath, "utf-8");
+    return fileContent;
+}

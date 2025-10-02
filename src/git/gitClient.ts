@@ -2,7 +2,7 @@
 
 import path from "path";
 import { runCommand } from "../utils/commandRunner.js";
-import { rl } from "../utils/fileReader.js";
+import { rl } from "../utils/commandLineReader.js";
 import { writeToFile } from "../utils/fileWriter.js";
 
 export function getChangedFiles(): string[] {
