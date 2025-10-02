@@ -16,15 +16,10 @@
 //     },
 // });
 
-import { exec } from "child_process";
-import readline from "readline";
-import { writeFileSync } from "fs";
-import path from "path";
+import { generateDiffReport } from "./git/gitClient.js";
+import { rl } from "./utils/fileReader.js";
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
+
 
 rl.question("What is your name? ", (name) => {
   console.log(`Hello, ${name}! 👋`);
@@ -44,57 +39,8 @@ rl.question("What is your name? ", (name) => {
 //     console.log(`Output:\n${stdout}`);
 //   });
     generateDiffReport();
-    // rl.close();
+    rl.close();
   });
 });
 
 
-
-// Run a shell command
-function runCommand(command: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      exec(command, { maxBuffer: 1024 * 1024 * 20 }, (error, stdout, stderr) => {
-        if (error) reject(error.message);
-        else if (stderr) reject(stderr);
-        else resolve(stdout);
-      });
-    });
-  }
-  
-  async function generateDiffReport() {
-    try {
-      // Get changed files
-      const filesOutput = await runCommand("git diff --name-only");
-      const fileList = filesOutput.split("\n").filter(Boolean);
-  
-      if (fileList.length === 0) {
-        console.log("✅ No changes found.");
-        return;
-      }
-  
-      // Start markdown content
-      let mdContent = `# Git Diff Report\n\nGenerated on: ${new Date().toLocaleString()}\n\n`;
-      mdContent += "## Changed Files\n";
-      mdContent += fileList.map((f) => `- \`${f}\``).join("\n") + "\n\n";
-  
-      // Append diffs for each file
-      for (const file of fileList) {
-        const diff = await runCommand(`git diff ${file}`);
-        if (!diff.trim()) continue;
-  
-        mdContent += `## ${file}\n`;
-        mdContent += "```diff\n";
-        mdContent += diff.trim() + "\n";
-        mdContent += "```\n\n";
-      }
-  
-      // Write to changes.md
-      const outputPath = path.join(process.cwd(), "changes.md");
-      writeFileSync(outputPath, mdContent, "utf-8");
-  
-      console.log(`✅ Diff report written to ${outputPath}`);
-    } catch (err) {
-      console.error("❌ Error:", err);
-    }
-  }
-  
